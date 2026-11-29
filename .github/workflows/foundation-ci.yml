@@ -31,11 +31,13 @@ jobs:
           else
             git diff --check
           fi
-      - name: Verify no tracked environment secrets files
+      - name: Verify tracked secret-like files
         shell: bash
         run: |
           set -e
-          if git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)id_(rsa|ed25519)$|\.pem$|\.pfx
+          matches="$(git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)id_(rsa|ed25519)$|\.pem$|\.pfx$' | grep -v -E '(^|/)\.env\.(example|template)$' || true)"
+          if [ -n "$matches" ]; then
+            echo "$matches"
             echo "Potential secret file is tracked. Review before merging."
             exit 1
           fi
@@ -51,11 +53,6 @@ jobs:
           php-version: '8.3'
           extensions: mbstring, xml, ctype, json, tokenizer, pdo
           coverage: none
-      - uses: actions/cache@v4
-        if: ${{ hashFiles('api/composer.json') != '' && hashFiles('api/composer.lock') != '' }}
-        with:
-          path: api/vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
       - name: Validate Composer manifest
         if: ${{ hashFiles('api/composer.json') != '' }}
         working-directory: api
@@ -68,9 +65,9 @@ jobs:
         if: ${{ hashFiles('api/composer.json') != '' }}
         working-directory: api
         run: php artisan test
-      - name: Explain backend scaffold not present
+      - name: Explain backend scaffold absent
         if: ${{ hashFiles('api/composer.json') == '' }}
-        run: echo "Backend checks skipped; api/composer.json is not present yet."
+        run: echo "Backend checks skipped; scaffold is absent."
 
   web:
     name: Next.js checks
@@ -81,8 +78,6 @@ jobs:
         if: ${{ hashFiles('web/package.json') != '' }}
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
       - name: Install dependencies
         if: ${{ hashFiles('web/package.json') != '' }}
         working-directory: web
@@ -95,9 +90,9 @@ jobs:
         if: ${{ hashFiles('web/package.json') != '' }}
         working-directory: web
         run: npm run build
-      - name: Explain web scaffold not present
+      - name: Explain web scaffold absent
         if: ${{ hashFiles('web/package.json') == '' }}
-        run: echo "Web checks skipped; web/package.json is not present yet."
+        run: echo "Web checks skipped; scaffold is absent."
 
   desktop:
     name: WPF checks
@@ -120,182 +115,6 @@ jobs:
             if (-not $project) { throw "No solution or project file found." }
             dotnet build $project.FullName --configuration Release
           }
-      - name: Explain desktop scaffold not present
+      - name: Explain desktop scaffold absent
         if: ${{ hashFiles('desktop/**/*.sln') == '' && hashFiles('desktop/**/*.csproj') == '' }}
-        run: echo "Desktop checks skipped; WPF solution/project is not present yet."
- | grep -v -E '(^|/)\.env\.(example|template)
-            echo "Potential secret file is tracked. Review before merging."
-            exit 1
-          fi
-
-  backend:
-    name: Laravel API checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        with:
-          php-version: '8.3'
-          extensions: mbstring, xml, ctype, json, tokenizer, pdo
-          coverage: none
-      - uses: actions/cache@v4
-        if: ${{ hashFiles('api/composer.json') != '' && hashFiles('api/composer.lock') != '' }}
-        with:
-          path: api/vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
-      - name: Validate Composer manifest
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: composer validate --no-check-publish
-      - name: Install dependencies
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: composer install --no-interaction --prefer-dist
-      - name: Run backend tests
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: php artisan test
-      - name: Explain backend scaffold not present
-        if: ${{ hashFiles('api/composer.json') == '' }}
-        run: echo "Backend checks skipped; api/composer.json is not present yet."
-
-  web:
-    name: Next.js checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        if: ${{ hashFiles('web/package.json') != '' }}
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install dependencies
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm ci
-      - name: Lint
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm run lint --if-present
-      - name: Build
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm run build
-      - name: Explain web scaffold not present
-        if: ${{ hashFiles('web/package.json') == '' }}
-        run: echo "Web checks skipped; web/package.json is not present yet."
-
-  desktop:
-    name: WPF checks
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        if: ${{ hashFiles('desktop/**/*.sln') != '' || hashFiles('desktop/**/*.csproj') != '' }}
-        with:
-          dotnet-version: '8.0.x'
-      - name: Locate solution or project and build
-        if: ${{ hashFiles('desktop/**/*.sln') != '' || hashFiles('desktop/**/*.csproj') != '' }}
-        shell: pwsh
-        run: |
-          $solution = Get-ChildItem desktop -Recurse -Filter *.sln -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($solution) {
-            dotnet build $solution.FullName --configuration Release
-          } else {
-            $project = Get-ChildItem desktop -Recurse -Filter *.csproj | Select-Object -First 1
-            if (-not $project) { throw "No solution or project file found." }
-            dotnet build $project.FullName --configuration Release
-          }
-      - name: Explain desktop scaffold not present
-        if: ${{ hashFiles('desktop/**/*.sln') == '' && hashFiles('desktop/**/*.csproj') == '' }}
-        run: echo "Desktop checks skipped; WPF solution/project is not present yet."
-; then
-            echo "Potential secret file is tracked. Review before merging."
-            exit 1
-          fi
-
-  backend:
-    name: Laravel API checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        with:
-          php-version: '8.3'
-          extensions: mbstring, xml, ctype, json, tokenizer, pdo
-          coverage: none
-      - uses: actions/cache@v4
-        if: ${{ hashFiles('api/composer.json') != '' && hashFiles('api/composer.lock') != '' }}
-        with:
-          path: api/vendor
-          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
-      - name: Validate Composer manifest
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: composer validate --no-check-publish
-      - name: Install dependencies
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: composer install --no-interaction --prefer-dist
-      - name: Run backend tests
-        if: ${{ hashFiles('api/composer.json') != '' }}
-        working-directory: api
-        run: php artisan test
-      - name: Explain backend scaffold not present
-        if: ${{ hashFiles('api/composer.json') == '' }}
-        run: echo "Backend checks skipped; api/composer.json is not present yet."
-
-  web:
-    name: Next.js checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        if: ${{ hashFiles('web/package.json') != '' }}
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: web/package-lock.json
-      - name: Install dependencies
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm ci
-      - name: Lint
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm run lint --if-present
-      - name: Build
-        if: ${{ hashFiles('web/package.json') != '' }}
-        working-directory: web
-        run: npm run build
-      - name: Explain web scaffold not present
-        if: ${{ hashFiles('web/package.json') == '' }}
-        run: echo "Web checks skipped; web/package.json is not present yet."
-
-  desktop:
-    name: WPF checks
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
-        if: ${{ hashFiles('desktop/**/*.sln') != '' || hashFiles('desktop/**/*.csproj') != '' }}
-        with:
-          dotnet-version: '8.0.x'
-      - name: Locate solution or project and build
-        if: ${{ hashFiles('desktop/**/*.sln') != '' || hashFiles('desktop/**/*.csproj') != '' }}
-        shell: pwsh
-        run: |
-          $solution = Get-ChildItem desktop -Recurse -Filter *.sln -ErrorAction SilentlyContinue | Select-Object -First 1
-          if ($solution) {
-            dotnet build $solution.FullName --configuration Release
-          } else {
-            $project = Get-ChildItem desktop -Recurse -Filter *.csproj | Select-Object -First 1
-            if (-not $project) { throw "No solution or project file found." }
-            dotnet build $project.FullName --configuration Release
-          }
-      - name: Explain desktop scaffold not present
-        if: ${{ hashFiles('desktop/**/*.sln') == '' && hashFiles('desktop/**/*.csproj') == '' }}
-        run: echo "Desktop checks skipped; WPF solution/project is not present yet."
+        run: echo "Desktop checks skipped; scaffold is absent."
