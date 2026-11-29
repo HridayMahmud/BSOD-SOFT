@@ -22,3 +22,6 @@ CI (Continuous Integration) GitHub-এ code push বা PR হলে স্ব�
 - Repository integrity checks (whitespace and filename-based secret heuristic) executed and passed.
 - Backend, web, and desktop jobs completed successfully by reporting scaffold-absent skips; no application build/tests ran because these scaffold directories/files do not yet exist.
 - This is workflow verification only, not application validation.
+
+## Filename-check refinement
+The integrity scan now exempts conventional safe `.env.example` and `.env.template` files from the generic `.env*` filename rule, while continuing to flag actual `.env` files and private-key/certificate filenames. This remains a filename heuristic, not content-based secret scanning.
