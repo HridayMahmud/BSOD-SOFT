@@ -25,3 +25,6 @@ CI (Continuous Integration) GitHub-এ code push বা PR হলে স্ব�
 
 ## Filename-check refinement
 The integrity scan now exempts conventional safe `.env.example` and `.env.template` files from the generic `.env*` filename rule, while continuing to flag actual `.env` files and private-key/certificate filenames. This remains a filename heuristic, not content-based secret scanning.
+
+## Workflow repair follow-up
+A subsequent repository inspection found the workflow file malformed in the secret-file scan block. The workflow was rewritten as a complete file to restore valid shell structure and implement the template exemption safely. Verification pending a new Actions run.
