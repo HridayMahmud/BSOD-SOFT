@@ -1,0 +1,52 @@
+# Secrets and environment
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Laravel / PHP
+/vendor/
+/storage/*.key
+/storage/logs/*.log
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+/bootstrap/cache/*
+
+# .NET / WPF
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.pdb
+
+# SQLite and local data
+*.sqlite
+*.sqlite3
+*.db
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs / temporary
+*.log
+*.tmp
+*.bak
+*.swp
