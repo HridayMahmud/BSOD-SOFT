@@ -16,3 +16,9 @@ GitHub Actions workflow at `.github/workflows/foundation-ci.yml`. CI conditions 
 
 ## Learning note (Bangla)
 CI (Continuous Integration) GitHub-এ code push বা PR হলে স্বয়ংক্রিয় checks চালায়। PR-এর ক্ষেত্রে base branch থেকে PR head পর্যন্ত পরিবর্তন যাচাই করা হয়, শুধু সর্বশেষ commit নয়। Scaffold না থাকলে নির্দিষ্ট checks skip করে পরিষ্কার বার্তা দেবে; scaffold তৈরি হলে checks চলবে।
+
+## First observed CI run
+- PR #9's Foundation CI run (run ID `46282555109`) completed all four jobs successfully.
+- Repository integrity checks (whitespace and filename-based secret heuristic) executed and passed.
+- Backend, web, and desktop jobs completed successfully by reporting scaffold-absent skips; no application build/tests ran because these scaffold directories/files do not yet exist.
+- This is workflow verification only, not application validation.
