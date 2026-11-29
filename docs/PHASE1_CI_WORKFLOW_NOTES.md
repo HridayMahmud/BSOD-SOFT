@@ -28,3 +28,6 @@ The integrity scan now exempts conventional safe `.env.example` and `.env.templa
 
 ## Workflow repair follow-up
 A subsequent repository inspection found the workflow file malformed in the secret-file scan block. The workflow was rewritten as a complete file to restore valid shell structure and implement the template exemption safely. Verification pending a new Actions run.
+
+## Repository documentation guardrail tests
+The integrity job also runs a lightweight Python unittest suite to check that the Phase 1 tracker retains all task IDs, workpack handoff files exist, and P1-02 through P1-07 are not falsely labeled as completed implementations. These checks validate repository documentation consistency only; they do not validate application code.
