@@ -11,7 +11,7 @@ Updated: 2026-11-30
 | P1-05 | WPF/MVVM foundation | Handoff spec merged; actual solution not yet created/tested | `docs/tasks/P1-05_DESKTOP_FOUNDATION_HANDOFF.md` |
 | P1-06 | SQLite persistence foundation | Handoff spec merged; provider and persistence not yet validated | `docs/tasks/P1-06_SQLITE_FOUNDATION_HANDOFF.md` |
 | P1-07 | Test groundwork | Handoff spec merged; actual test suite not yet established | `docs/tasks/P1-07_TEST_FOUNDATION_HANDOFF.md` |
-| P1-08 | CI groundwork | Workflow configuration committed on branch; run pending | `.github/workflows/foundation-ci.yml`, `docs/PHASE1_CI_WORKFLOW_NOTES.md` |
+| P1-08 | CI groundwork | Workflow configuration reviewed/fixed; Actions run still pending | `.github/workflows/foundation-ci.yml`, `docs/PHASE1_CI_WORKFLOW_NOTES.md` |
 | P1-09 | CTO foundation review | Not started | Requires actual implementation and evidence |
 
 ## Repository conventions
