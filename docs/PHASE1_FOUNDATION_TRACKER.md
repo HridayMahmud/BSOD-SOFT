@@ -1,6 +1,6 @@
 # Phase 1 Foundation Tracker
 
-Updated: 2026-11-29
+Updated: 2026-11-30
 
 | ID | Work | Status | Evidence / acceptance |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Updated: 2026-11-29
 | P1-05 | WPF/MVVM foundation | Handoff spec merged; actual solution not yet created/tested | `docs/tasks/P1-05_DESKTOP_FOUNDATION_HANDOFF.md` |
 | P1-06 | SQLite persistence foundation | Handoff spec merged; provider and persistence not yet validated | `docs/tasks/P1-06_SQLITE_FOUNDATION_HANDOFF.md` |
 | P1-07 | Test groundwork | Handoff spec merged; actual test suite not yet established | `docs/tasks/P1-07_TEST_FOUNDATION_HANDOFF.md` |
-| P1-08 | CI groundwork | Handoff spec merged; actual workflow not yet established | `docs/tasks/P1-08_CI_FOUNDATION_HANDOFF.md` |
+| P1-08 | CI groundwork | Workflow configuration committed on branch; run pending | `.github/workflows/foundation-ci.yml`, `docs/PHASE1_CI_WORKFLOW_NOTES.md` |
 | P1-09 | CTO foundation review | Not started | Requires actual implementation and evidence |
 
 ## Repository conventions
@@ -23,4 +23,4 @@ Updated: 2026-11-29
 - Owner policy and approval gates must be respected.
 
 ## Phase 1 status
-Phase 1 is in progress. P1-01 is the only implementation-level repository change so far. P1-02 through P1-08 workpacks define requirements, but do not count as implementation or test evidence.
+Phase 1 is in progress. P1-01 and initial P1-08 workflow configuration are repository changes. P1-02 through P1-07 workpacks define requirements, but do not count as implementation or test evidence. P1-08 remains unverified until an Actions run is reviewed.
