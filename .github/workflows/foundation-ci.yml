@@ -31,6 +31,8 @@ jobs:
           else
             git diff --check
           fi
+      - name: Run repository integrity tests
+        run: python -m unittest discover -s tests -v
       - name: Verify tracked secret-like files
         shell: bash
         run: |
