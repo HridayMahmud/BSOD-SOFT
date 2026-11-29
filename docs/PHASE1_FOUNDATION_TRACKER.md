@@ -1,24 +1,26 @@
 # Phase 1 Foundation Tracker
 
-Status: P1-01 repository hygiene and setup documentation underway on branch phase1-foundation. This is not a build-completion report.
+Updated: 2026-11-29
 
 | ID | Work | Status | Evidence / acceptance |
 |---|---|---|---|
-| P1-01 | Repo hygiene, root setup docs, branch workflow and conventions | In progress | PR review; README, .gitignore, this tracker |
-| P1-02 | Laravel backend scaffold | Not started | API starts; health check; config/secrets safe |
-| P1-03 | MySQL foundation | Not started | Migration/rollback evidence |
-| P1-04 | Next.js foundation | Not started | App starts; lint/type checks |
-| P1-05 | WPF/MVVM foundation | Not started | Win11 build evidence |
-| P1-06 | SQLite persistence foundation | Not started | Persistence tests; provider decision |
-| P1-07 | Test groundwork | Not started | Baseline tests and commands |
-| P1-08 | CI groundwork | Not started | CI evidence, no secret exposure |
-| P1-09 | CTO foundation review | Not started | Build/test report, learning notes and handover |
+| P1-01 | Repo hygiene, root setup docs, branch workflow and conventions | Completed (repository changes merged; not a full environment test) | PR #3, merge commit fcde6a86c4688f28d5c4cf2fb89baf6d1cda3c32 |
+| P1-02 | Laravel backend scaffold | Handoff spec merged; actual scaffold not yet created/tested | `docs/tasks/P1-02_BACKEND_FOUNDATION_HANDOFF.md` |
+| P1-03 | MySQL foundation | Handoff spec merged; actual DB setup/migration tests not yet done | `docs/tasks/P1-03_MYSQL_FOUNDATION_HANDOFF.md` |
+| P1-04 | Next.js foundation | Handoff spec merged; actual scaffold not yet created/tested | `docs/tasks/P1-04_WEB_FOUNDATION_HANDOFF.md` |
+| P1-05 | WPF/MVVM foundation | Handoff spec merged; actual solution not yet created/tested | `docs/tasks/P1-05_DESKTOP_FOUNDATION_HANDOFF.md` |
+| P1-06 | SQLite persistence foundation | Handoff spec merged; provider and persistence not yet validated | `docs/tasks/P1-06_SQLITE_FOUNDATION_HANDOFF.md` |
+| P1-07 | Test groundwork | Handoff spec merged; actual test suite not yet established | `docs/tasks/P1-07_TEST_FOUNDATION_HANDOFF.md` |
+| P1-08 | CI groundwork | Handoff spec merged; actual workflow not yet established | `docs/tasks/P1-08_CI_FOUNDATION_HANDOFF.md` |
+| P1-09 | CTO foundation review | Not started | Requires actual implementation and evidence |
 
-## Initial conventions
-
+## Repository conventions
 - Task branches and PRs target main.
 - Never commit secrets, real customer data, private signing keys or credentials.
 - Environment templates use safe placeholders.
-- Every implemented task should include evidence, practical tests, Bangla learning notes and a walkthrough of code actually written.
+- Every implemented task should include evidence, practical tests, Bangla learning notes and walkthrough of actual code.
 - Do not mark tasks complete without verification.
 - Owner policy and approval gates must be respected.
+
+## Phase 1 status
+Phase 1 is in progress. P1-01 is the only implementation-level repository change so far. P1-02 through P1-08 workpacks define requirements, but do not count as implementation or test evidence.
