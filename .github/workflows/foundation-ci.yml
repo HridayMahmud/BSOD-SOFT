@@ -1,0 +1,94 @@
+name: Foundation CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  repository-check:
+    name: Repository integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check whitespace errors
+        run: git diff --check
+      - name: Verify no tracked environment secrets files
+        shell: bash
+        run: |
+          set -e
+          if git ls-files | grep -E '(^|/)\.env($|\.)|(^|/)id_(rsa|ed25519)$|\.pem$|\.pfx$'; then
+            echo "Potential secret file is tracked. Review before merging."
+            exit 1
+          fi
+
+  backend:
+    name: Laravel API checks
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('api/composer.json') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, tokenizer, pdo
+          coverage: none
+      - uses: actions/cache@v4
+        with:
+          path: api/vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('api/composer.lock') }}
+      - name: Validate Composer manifest
+        working-directory: api
+        run: composer validate --no-check-publish
+      - name: Install dependencies
+        working-directory: api
+        run: composer install --no-interaction --prefer-dist
+      - name: Run backend tests
+        working-directory: api
+        run: php artisan test
+
+  web:
+    name: Next.js checks
+    runs-on: ubuntu-latest
+    if: ${{ hashFiles('web/package.json') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+      - name: Lint
+        working-directory: web
+        run: npm run lint --if-present
+      - name: Build
+        working-directory: web
+        run: npm run build
+
+  desktop:
+    name: WPF checks
+    runs-on: windows-latest
+    if: ${{ hashFiles('desktop/**/*.sln') != '' || hashFiles('desktop/**/*.csproj') != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Locate solution or project and build
+        shell: pwsh
+        run: |
+          $solution = Get-ChildItem desktop -Recurse -Filter *.sln -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($solution) {
+            dotnet build $solution.FullName --configuration Release
+          } else {
+            $project = Get-ChildItem desktop -Recurse -Filter *.csproj | Select-Object -First 1
+            if (-not $project) { throw "No solution or project file found." }
+            dotnet build $project.FullName --configuration Release
+          }
